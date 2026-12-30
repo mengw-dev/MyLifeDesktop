@@ -4,3 +4,10 @@ dist/
 *.log
 *.local
 *.mylife*
+年鉴资料/
+preview-cache/
+*.bundle
+.env
+.env.local
+*.key
+*.pfx

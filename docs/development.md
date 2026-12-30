@@ -31,6 +31,12 @@ npm run build
 
 请只使用独立测试副本。不要把个人年鉴放入构建目录，也不要使用已经写入资料的程序目录制作发布包。
 
+## 1.4.9 分享版
+
+发行页提供带启动图标的分享版。解压后，顶层的 [Windows 启动器](../tools/Launcher.cs) 按自身位置查找 `程序文件/MyLife.exe`，因此可以移动整个目录。年鉴保存在 `程序文件/年鉴资料`。
+
+[分享版封装脚本](../tools/share.ps1) 专用于本次发行，校验的是封装前两份原始 ZIP 的 SHA-256。开发者日常构建直接使用 `npm run portable`，运行产物中的 `MyLife.exe` 即可。
+
 ## 可选的示例数据
 
 正式版的构建和验证不需要示例年鉴。额外的 `verify:sample` 测试需要 Web 版项目中的「大学四年」示例数据和支持直接运行 Java 源文件的 JDK。若要运行这组测试，请先完成 `npm run verify`，再把同版本的 Electron 解压到 `build/runtime`。
