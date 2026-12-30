@@ -1,0 +1,65 @@
+name: Assemble Windows release archives
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: Numeric ID of the draft release
+        type: string
+        required: true
+      manifest_sha256:
+        description: SHA-256 of the local SHA256SUMS.txt
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Reassemble and verify draft assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          MANIFEST_HASH: ${{ inputs.manifest_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ $RELEASE_ID =~ ^[0-9]+$ && $MANIFEST_HASH =~ ^[a-f0-9]{64}$ ]]
+          cd "$(mktemp -d)"
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID" > draft.json
+          jq -e '.draft == true' draft.json
+          tag=$(jq -r .tag_name draft.json)
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
+          download() {
+            gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$1"
+          }
+
+          manifest=$(jq -er '.assets[] | select(.name == "SHA256SUMS.txt") | .id' draft.json)
+          download "$manifest" > SHA256SUMS.txt
+          echo "$MANIFEST_HASH  SHA256SUMS.txt" | sha256sum --check -
+          while read -r hash name; do
+            name=${name%$'\r'}
+            [[ $hash =~ ^[a-f0-9]{64}$ && $name =~ ^MyLife-[a-z0-9.-]+\.zip$ ]]
+            if jq -e --arg n "$name" '.assets[] | select(.name == $n)' draft.json >/dev/null; then
+              jq -e --arg n "$name" --arg h "sha256:$hash" '.assets[] | select(.name == $n) | .digest == $h' draft.json
+              continue
+            fi
+            jq -r --arg prefix "$name.part" '
+              .assets | sort_by(.name)[] | select(.name | startswith($prefix)) | .id
+            ' draft.json > parts
+            test -s parts
+            while read -r id; do
+              download "$id" < /dev/null > part
+              cat part >> "$name"
+            done < parts
+            echo "$hash  $name" | sha256sum --check -
+            unzip -tq "$name"
+            gh release upload "$tag" "$name" --repo "$GH_REPO" < /dev/null
+          done < SHA256SUMS.txt
