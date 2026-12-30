@@ -1,0 +1,310 @@
+#app:has(.overlayHost) {
+  position: fixed;
+  inset: var(--caption-height) 0 0;
+  z-index: 10000;
+  pointer-events: none;
+  min-height: 0;
+}
+#app main.overlayHost {
+  background: none;
+  pointer-events: none;
+}
+#app main.overlayHost > :is(.veil, .shield, .toast, .dragging) {
+  pointer-events: auto;
+}
+#app main.overlayHost .veil {
+  background: rgba(24, 22, 38, 0.53);
+  backdrop-filter: blur(6px);
+}
+#app main.dark .lockscreen { --twilight:100%; --night-ink:100%; }
+#app main .lockscreen {
+  --twilight:0%;
+  --bg:color-mix(in srgb, #f5f1eb, #2d283b var(--twilight));
+  --night-ink:0%;
+  --paper:color-mix(in srgb, #fffaf2, #494156 var(--twilight));
+  --surface:color-mix(in srgb, #fffcf7, #453d55 var(--twilight));
+  --line:color-mix(in srgb, #6c513327, #d9c6ff27 var(--twilight));
+  --panelWash:color-mix(in srgb, #fff6, #271e382d var(--twilight));
+  --glint:color-mix(in srgb, #fff5, #fff2 var(--twilight));
+  --gold:color-mix(in srgb, #a26a25, #f3c28c var(--twilight));
+  /* 纸张经过中间灰时切换墨色，避免文字与底色同时变灰。 */
+  --ink:color-mix(in srgb, #30272c, #f8f5fc var(--night-ink));
+  --dim:color-mix(in srgb, #504343, #eee7fb var(--night-ink));
+  --accent:color-mix(in srgb, #583c59, #e2d1ff var(--night-ink));
+  --button-ink:color-mix(in srgb, #705270, #d4bdf9 var(--twilight));
+  --invert:color-mix(in srgb, white, #241d33 var(--night-ink));
+  color:var(--ink);
+}
+#app main .lockscreen .primary {
+  --accent:var(--button-ink);
+  --invert:color-mix(in srgb, white, #241d33 var(--button-text, var(--night-ink)));
+}
+#app main .lockscreen {
+  inset: var(--caption-height) 0 0;
+  isolation: isolate;
+  padding: 60px 12px 20px;
+  backdrop-filter: none;
+}
+#app .lockscreen .unlock {
+  width: min(392px, 92vw);
+  max-height: calc(var(--page-height) - 84px);
+  padding: 32px 34px 24px;
+  background: var(--texture), color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(18px);
+}
+#app .unlock .brand {
+  margin-bottom: 16px;
+}
+#app .unlock h2 {
+  font-size: 22px;
+  margin: 0 0 16px;
+}
+#app .unlock summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--dim);
+  margin: 8px auto;
+}
+#app .panel.signin {
+  width: min(400px, 92vw);
+}
+#reader:empty {
+  display: none;
+}
+#app:has(.shield) {
+  z-index: 2147483647;
+}
+#app .overlayHost:has(.shield) {
+  background: var(--bg);
+}
+
+:root {
+  /* 同一应用的窗口可能共享页面缩放，以系统按钮实际覆盖的高度为准。 */
+  --caption-height: env(titlebar-area-height, calc(30px / var(--desktop-scale, 1)));
+  --page-height: calc(100dvh - var(--caption-height));
+}
+body {
+  padding-top: var(--caption-height);
+  box-sizing: border-box;
+}
+#caption {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2147483647;
+  height: var(--caption-height);
+  display: flex;
+  gap: 0.62em;
+  align-items: center;
+  font:
+    500 calc(var(--caption-height) * .4) / 1 'Microsoft YaHei UI',
+    sans-serif;
+  padding-inline: 1em 13em;
+  background: #f5f1eb;
+  box-shadow: inset 0 -1px color-mix(in srgb, currentColor 6%, transparent);
+  user-select: none;
+  -webkit-app-region: drag;
+}
+/* 主窗口共用一条可拖动的导航栏。锁屏与随手记保留独立窗口栏。 */
+:root:has(#reader .app-header) {
+  --page-height: 100dvh;
+  --header-height: clamp(58px, 8vh, 72px);
+}
+body:has(#reader .app-header) {
+  padding-top: 0;
+}
+body:has(#reader .app-header) #caption {
+  visibility: hidden;
+}
+body:has(#reader .app-header) #app:has(.overlayHost) {
+  inset: 0;
+}
+body:has(#reader .app-header) :is(.el-overlay, .el-overlay-dialog, #app main .veil, #app main .shield) {
+  top: 0;
+}
+body:has(.el-overlay:not([style*='display: none']), #app .veil, #app .shield) .app-header {
+  -webkit-app-region: no-drag;
+}
+#caption span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.82;
+}
+#caption img {
+  width: 1.35em;
+  height: 1.35em;
+}
+.el-overlay,
+.el-overlay-dialog,
+#app main :is(.veil, .shield) {
+  top: var(--caption-height);
+}
+#app main .veil > * {
+  max-height: calc(var(--page-height) - 18px);
+}
+
+#app .opening-book {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: auto;
+  color: var(--dim);
+  font: 500 16px var(--serif);
+}
+
+#app .panel.import {
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+}
+#app .panel.import .queue {
+  min-height: 60px;
+  flex: 1 1 auto;
+}
+@media (max-height: 560px) {
+  #app .panel.import {
+    padding: 16px 22px;
+  }
+  #app .panel.import :is(h2, p, .queue) {
+    margin-bottom: 8px;
+  }
+}
+
+/* 本机弹窗沿用当前年鉴的纸色和墨色。 */
+#app main.overlayHost {
+  --surface: inherit;
+  --ink: inherit;
+  --accent: inherit;
+  --line: inherit;
+  --paper: var(--surface);
+  --dim: var(--muted);
+}
+#app .vault-tools h3 {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  margin: 16px 0 4px;
+}
+#app .vault-path,
+#app .vault-path button,
+#app .vault-tools button.rowitem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+#app .vault-path {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  padding: 12px 14px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+}
+#app .vault-path details {
+  flex: 1;
+  min-width: 130px;
+}
+#app .vault-path summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+#app .vault-path summary { display:flex; align-items:center; gap:6px; }
+#app .vault-path summary::after { content:''; width:6px; height:6px; border:solid var(--dim); border-width:0 1px 1px 0; transform:rotate(45deg); }
+#app .vault-path [open] summary::after { transform:rotate(225deg); }
+#app .vault-path small {
+  margin-left: 6px;
+  color: var(--accent);
+}
+#app .vault-path button {
+  padding: 6px 12px;
+  min-height: 34px;
+  font-size: 13px;
+}
+#app .vault-tools button.rowitem {
+  padding: 9px 4px;
+  justify-content: start;
+  min-height: 42px;
+}
+#app .vault-tools .rowitem svg:last-child {
+  margin-left: auto;
+}
+#app .vault-tools svg {
+  width: 17px;
+  height: 17px;
+  color: var(--accent);
+}
+#app .vault-tools small,
+#app .vault-tools p {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+}
+#app .vault-tools p {
+  margin: 12px 0 0;
+}
+#app .vault-tools .pathtext {
+  user-select: text;
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+}
+
+#app .password-modes {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 16px;
+}
+#app .password-modes button {
+  border: none;
+  flex: 1;
+  border-radius: 9px;
+  color: var(--dim);
+}
+#app .password-modes [aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--invert);
+  box-shadow: 0 1px 5px #1914271f;
+}
+
+@media(max-width:1000px){
+  #app main .lockscreen {justify-content:flex-end;padding-right:clamp(14px,6vw,64px)}
+  #app .lockscreen .unlock{width:min(388px,56vw)}
+}
+@media(max-width:740px){
+  #app .lockscreen .unlock{padding-inline:20px}
+}
+
+#app .panel:is(.confirm,.restore) { width:min(520px, 94vw); padding:25px 28px; }
+#app .panel .task-title {
+  display:flex; align-items:center; gap:12px; padding-right:36px;
+  margin:0 0 16px; font:600 22px/1.5 var(--font-serif);
+}
+#app .panel .task-title::after { display:none; }
+#app .panel .task-title svg { width:40px; height:40px; padding:9px; background:var(--wash); color:var(--accent); border-radius:12px; }
+#app #decision-detail { font-size:15px; line-height:1.85; color:var(--ink); }
+#app .decision-actions { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); gap:10px; }
+#app .decision-actions button { min-height:40px; min-width:82px; }
+#app .restore-location {
+  display:flex; align-items:flex-start; gap:12px; padding:14px; margin:14px 0;
+  background:var(--wash); border-radius:12px; overflow-wrap:anywhere; user-select:text;
+}
+#app .restore-location svg { color:var(--accent); width:20px; flex:none; }
+#app .restore-location strong { font-size:15px; color:var(--ink); }
+#app .restore-location .pathtext { margin:3px 0 0; font-size:13px; color:var(--dim); line-height:1.6; }
+#app .restore .error { display:flex; align-items:center; gap:6px; color:var(--danger); }
+#app .toast {
+  display:flex; align-items:center; gap:14px; background:var(--paper); color:var(--ink);
+  border-radius:14px; padding:12px 18px; border:1px solid var(--line);
+  font:500 14px/1.65 var(--font-sans); box-shadow:0 8px 32px #16142530;
+}
+body:has(.el-overlay:not([style*='display: none']) [role=dialog]) #app .toast:has(button) { display:none; }
+#app .toast:has(button) { padding:8px 10px 8px 18px; }
+#app .toast button { display:flex; align-items:center; gap:6px; flex:none; font-size:14px; color:var(--invert); background:var(--accent); border-radius:9px; }
+@media(max-height:600px) {
+  #app .panel:is(.restore,.confirm) { padding:16px 24px; }
+  #app .panel .task-title { margin-bottom:8px; }
+  #app .decision-actions { margin-top:10px; padding-top:10px; }
+  #app .restore-location { padding:10px 12px; margin:10px 0; }
+}

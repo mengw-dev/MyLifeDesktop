@@ -1,0 +1,192 @@
+:root {
+  /* 单页从装订侧自然变浅。跨页的阴影只落在中缝附近，宽度不随大屏拉伸。 */
+  --paper-umbra: 65 39 23;
+  --paper-edge: linear-gradient(to right,
+    rgb(var(--paper-umbra) / 9%), rgb(var(--paper-umbra) / 4%) 8px,
+    rgb(var(--paper-umbra) / 1.4%) 21px, transparent 40px);
+  --paper-fold: linear-gradient(to right,
+    transparent calc(50% - 42px),
+    rgb(var(--paper-umbra) / 2%) calc(50% - 22px),
+    rgb(var(--paper-umbra) / 7%) calc(50% - 9px),
+    rgb(var(--paper-umbra) / 15%) calc(50% - 3px),
+    rgb(var(--paper-umbra) / 23%) 50%,
+    rgb(var(--paper-umbra) / 12%) calc(50% + 3px),
+    rgb(var(--paper-umbra) / 5%) calc(50% + 9px),
+    rgb(var(--paper-umbra) / 1.5%) calc(50% + 20px),
+    transparent calc(50% + 36px));
+  --journey-width: 1480px;
+  --journey-gutter: clamp(16px, 4vw, 64px);
+  color-scheme: light;
+  --bg: #f5f1eb;
+  --bg-soft: #eeece7;
+  --surface: #fffcf7;
+  --surface-raised: #ffffff;
+  --ink: #292638;
+  --ink-2: #484253;
+  --muted: #696175;
+  --line: #e4dce1;
+  --line-strong: #83837a;
+  --accent: #735197;
+  --accent-deep: #593979;
+  --accent-soft: #efecf7;
+  --on-accent: #ffffff;
+  --accent-green: var(--accent);
+  --accent-blue: #527387;
+  --warm: #89542b;
+  --paper-grain: rgba(76, 66, 45, 0.055);
+  --header-bg: color-mix(in srgb, var(--bg) 72%, transparent);
+  --danger: #9d4037;
+  --warning: #80562d;
+  --mark-diary: var(--warm);
+  --mark-study: #685895;
+  --mark-event: #32695d;
+  --font-sans: 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-serif: 'Noto Serif SC Variable', 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-numeral: Georgia, var(--font-serif);
+  --reading-font-size: 16px;
+  --type-body: 400 16px/1.85 var(--font-sans);
+  --type-reading: 400 var(--reading-font-size)/1.85 var(--font-sans);
+  --type-subtitle: 600 clamp(18px, 2vw, 21px)/1.55 var(--font-sans);
+  --type-meta: 500 13px/1.55 var(--font-sans);
+  --el-font-family: var(--font-sans);
+  --radius: 10px;
+  --radius-card: 23px;
+  --header-height: 74px;
+  --shadow-card: 0 12px 34px #4930580d;
+  --shadow-float: 0 20px 52px #332f2418, 0 3px 12px #332f240b;
+  --shadow-panel: 0 3px 12px #332f240c;
+  --shadow-pop: 0 28px 80px #20203a29, 0 8px 24px #20203a14;
+  --ambient-1: #b399f92b;
+  --ambient-2: #f2bc6240;
+  --ambient-3: rgba(65, 98, 125, 0.05);
+  --sidebar-w: 196px;
+  --preview-w: 304px;
+  --dur: 210ms;
+  --dur-2: 320ms;
+  --ease: cubic-bezier(0.25, 0.6, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* 夜晚＝同一本书的夜读灯下。默认墨紫灰（低饱和深紫＋同族浅紫），
+   暖炭棕与中性灰同步调整环境光和交互强调色，记录类型仍使用统一标记色。 */
+:root.dark {
+  color-scheme: dark;
+  --paper-umbra: 9 6 14;
+  --bg: #2d283b;
+  --bg-soft: #453d55;
+  --surface: #453d55;
+  --surface-raised: #4e4560;
+  --paper-grain: rgba(230, 225, 245, 0.05);
+  --header-bg: color-mix(in srgb, var(--bg) 72%, transparent);
+  --ink: #f8f5fc;
+  --ink-2: #e6e0f0;
+  --muted: #cbc3dc;
+  --line: #5d536d;
+  --line-strong: #b0a7c6;
+  --accent: #d4bdf9;
+  --accent-deep: #cfc0ee;
+  --accent-soft: #2c2637;
+  --on-accent: #241d33;
+  --accent-blue: #a9c7dd;
+  --warm: #f3c28c;
+  --mark-study: #c5b5ec;
+  --mark-event: #a3d5b6;
+  --danger: #efaaa0;
+  --warning: #edc28e;
+  --shadow-card: 0 12px 32px #10092033;
+  --shadow-float: 0 18px 44px #000a, 0 0 0 1px #ffffff10;
+  --shadow-panel: 0 2px 8px #0005;
+  --shadow-pop: 0 28px 70px #000c, 0 0 0 1px #ffffff12;
+  --ambient-1: #b883b82b;
+  --ambient-2: #ecac9020;
+  --ambient-3: rgba(157, 195, 173, 0.05);
+}
+:root.dark[data-night="warm"] {
+  --cover-light: #80563d;
+  --cover-dark: #42271e;
+  --cover-spine: #231511;
+  --cover-foil: #ffdfab;
+  --accent: #f2caa2;
+  --accent-deep: #f8dcb5;
+  --accent-soft: #372c25;
+  --on-accent: #372313;
+  --ambient-1: #d39c6324;
+  --ambient-2: #e0b3911c;
+  --bg: #3e362c;
+  --bg-soft: #484034;
+  --surface: #484034;
+  --surface-raised: #52483c;
+  --paper-grain: rgba(235, 225, 210, 0.05);
+  --header-bg: rgba(62, 54, 44, 0.92);
+  --ink: #f9f4ec;
+  --ink-2: #e9e0d3;
+  --muted: #d0c5b6;
+  --line: #635747;
+  --line-strong: #b2a695;
+}
+:root.dark[data-night="neutral"] {
+  --cover-light: #525e70;
+  --cover-dark: #232b39;
+  --cover-spine: #131924;
+  --cover-foil: #e1eafa;
+  --accent: #cad7ee;
+  --accent-deep: #dbe6f7;
+  --accent-soft: #2b2e36;
+  --on-accent: #202533;
+  --ambient-1: #afc4e31c;
+  --ambient-2: #c9bfa413;
+  --bg: #343438;
+  --bg-soft: #3e3e43;
+  --surface: #3e3e43;
+  --surface-raised: #48484e;
+  --paper-grain: rgba(235, 235, 240, 0.05);
+  --header-bg: rgba(52, 52, 56, 0.92);
+  --ink: #f7f7f9;
+  --ink-2: #e4e4e8;
+  --muted: #c6c6cc;
+  --line: #56565c;
+  --line-strong: #acacb2;
+}
+
+:root, :root.dark {
+  --el-border-radius-base: var(--radius);
+  --el-color-primary: var(--accent);
+  --el-color-primary-light-3: color-mix(in srgb, var(--accent), var(--surface) 26%);
+  --el-color-primary-light-5: color-mix(in srgb, var(--accent), var(--surface) 45%);
+  --el-color-primary-light-7: color-mix(in srgb, var(--accent), var(--surface) 64%);
+  --el-color-primary-light-8: color-mix(in srgb, var(--accent), var(--surface) 76%);
+  --el-color-primary-light-9: var(--accent-soft);
+  --el-color-primary-dark-2: var(--accent-deep);
+  --el-color-danger: var(--danger);
+  --el-color-warning: var(--warning);
+  --el-border-color: var(--line-strong);
+  --el-border-color-light: var(--line);
+  --el-border-color-lighter: var(--line);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink-2);
+  --el-text-color-secondary: var(--muted);
+  --el-text-color-placeholder: var(--muted);
+  --el-bg-color: var(--surface);
+  --el-bg-color-page: var(--bg);
+  --el-bg-color-overlay: var(--surface);
+  --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--bg-soft);
+}
+
+.el-button--primary:not(.is-plain):not(.is-text):not(.is-link) {
+  --el-button-text-color: var(--on-accent);
+  --el-button-hover-text-color: var(--on-accent);
+  --el-button-active-text-color: var(--on-accent);
+}
+
+/* 简洁记录库的页眉与正文共同居中，避免宽屏下因缩放突然铺满。 */
+@media (min-width:1280px) {
+  :root:has(.manage-layout .library:not(.editing)) {
+    --journey-width: calc(clamp(1180px, 79.6vw, 1352px) + 2 * var(--journey-gutter));
+  }
+}
+
+:root[data-reading-size="large"] { --reading-font-size: 19px; }
+:root[data-reading-size="extra-large"] { --reading-font-size: 22px; }
+
+@media (max-height:605px) { :root { --header-height:54px; } }

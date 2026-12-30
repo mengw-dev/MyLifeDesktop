@@ -1,0 +1,108 @@
+<script setup lang="ts">
+import {preferences} from '@/local/session'
+import { computed, ref, watch } from 'vue'
+import ReviewSheet from './ReviewSheet.vue'
+import AppImage from '@/shared/components/AppImage.vue'
+import { mediaThumbnailUrl } from '@/shared/utils/media'
+import { fetchMonthProfile, isReviewVersionConflict, saveMonthProfile } from '../../api/timeline.api'
+import type { MonthProfile } from '../../types/timeline'
+
+const props = defineProps<{ profile: MonthProfile; cancellable?: boolean }>()
+const emit = defineEmits<{ saved: [profile: MonthProfile]; cancel: [] }>()
+const title = ref(props.profile.title ?? '')
+const summary = ref(props.profile.summary ?? '')
+const cover = ref<string[]>(props.profile.coverMediaId ? [props.profile.coverMediaId] : [])
+const saving = ref(false)
+const uploading = ref(false)
+const error = ref('')
+const needsReview = ref(false)
+const latest = ref<MonthProfile>()
+const expectedVersion = ref(props.profile.version ?? 0)
+const busy = computed(() => saving.value || uploading.value)
+const dirty = computed(() => title.value !== (props.profile.title ?? '') || summary.value !== (props.profile.summary ?? '')
+  || (cover.value[0] ?? null) !== (props.profile.coverMediaId ?? null))
+const nonempty = computed(() => !!(title.value.trim() || summary.value.trim() || cover.value.length))
+const canSave = computed(() => dirty.value && nonempty.value && !busy.value && !needsReview.value)
+const draftKey='reviewDraft.month.'+props.profile.year+'.'+props.profile.month
+const draft=JSON.parse(preferences.getItem(draftKey)||'null')
+if(draft?.version===expectedVersion.value){
+  title.value=draft.title; summary.value=draft.summary; cover.value=draft.cover
+}
+watch([title,summary,cover],()=>{
+ if(saving.value)return
+ if(!dirty.value)return preferences.removeItem(draftKey)
+ preferences.setItem(draftKey,JSON.stringify({title:title.value,summary:summary.value,cover:cover.value,version:expectedVersion.value}))
+},{deep:true,flush:'sync'})
+defineExpose({ busy, dirty, discard: () => preferences.removeItem(draftKey) })
+
+async function saveReview() {
+  if (!canSave.value) return
+  saving.value = true
+  error.value = ''
+  try {
+    const saved = await saveMonthProfile(props.profile.year, props.profile.month, {
+      title: title.value.trim() || null,
+      summary: summary.value.trim() || null,
+      coverMediaId: cover.value[0] ?? null,
+      expectedVersion: expectedVersion.value,
+    })
+    title.value = saved.title ?? ''
+    summary.value = saved.summary ?? ''
+    cover.value = saved.coverMediaId ? [saved.coverMediaId] : []
+    preferences.removeItem(draftKey)
+    emit('saved', saved)
+  } catch (cause) {
+    error.value = cause instanceof Error ? cause.message : '月度回顾保存失败，请重试。'
+    needsReview.value = isReviewVersionConflict(cause)
+    if (needsReview.value) await readLatest()
+  } finally {
+    saving.value = false
+  }
+}
+
+async function readLatest() {
+  try {
+    latest.value = await fetchMonthProfile(props.profile.year, props.profile.month)
+  } catch {
+    error.value = '暂时无法读取最新月度回顾，当前输入仍保留。'
+  }
+}
+
+function acceptLatestVersion() {
+  if (!latest.value) return
+  expectedVersion.value = latest.value.version ?? 0
+  latest.value = undefined
+  needsReview.value = false
+  error.value = ''
+}
+</script>
+
+<template>
+  <ReviewSheet class="month-editor" v-model:title="title" v-model:summary="summary" v-model:cover="cover"
+    :busy="busy" :issue="error || (!nonempty && dirty ? '清空不会删除已有回顾，可取消编辑还原。' : '')" @uploading="uploading = $event" @save="saveReview"
+    :edit="{
+      level: 'month', date: profile.year + '-' + String(profile.month).padStart(2, '0') + '-01',
+      title, content: summary, coverMediaId: cover[0], dirty,
+    }">
+    <section v-if="needsReview" class="review-conflict">
+      <template v-if="latest">
+        <h3>最新保存的月度回顾</h3>
+        <strong>{{ latest.title }}</strong>
+        <p>{{ latest.summary }}</p>
+        <AppImage v-if="latest.coverMediaId" class="conflict-cover" :src="mediaThumbnailUrl(latest.coverMediaId)" alt="最新月度封面" />
+        <button type="button" class="quiet-button" @click="acceptLatestVersion">已核对，保留我的编辑</button>
+      </template>
+      <button v-else class="quiet-button" type="button" @click="readLatest">重新读取最新回顾</button>
+    </section>
+    <template #actions>
+      <slot name="status" />
+      <button v-if="cancellable" type="button" class="quiet-button" :disabled="busy" @click="emit('cancel')">取消</button>
+      <button type="submit" class="primary-link" :disabled="!canSave">{{ busy ? '处理中…' : '保存回顾' }}</button>
+    </template>
+  </ReviewSheet>
+</template>
+
+<style scoped>
+.review-conflict p { max-height:160px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+.conflict-cover { width:105px; margin-block:8px; }
+</style>

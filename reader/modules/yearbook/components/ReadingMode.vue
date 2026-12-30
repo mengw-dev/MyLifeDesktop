@@ -1,0 +1,32 @@
+<script setup lang="ts">
+import { useReadingModes } from '../readingModes'
+const reading = useReadingModes()
+defineProps<{ modelValue: boolean; label?: string }>()
+defineEmits<{ 'update:modelValue': [value: boolean] }>()
+</script>
+
+<template>
+  <div class="reading-mode" :title="reading.unified ? '年鉴、记录与搜索同步切换' : '仅切换' + (label || '此处') + '的阅读模式'" role="group" :aria-label="(label || '') + '阅读模式'">
+    <button type="button" :aria-pressed="!modelValue" @click="$emit('update:modelValue', false)">简洁</button>
+    <button type="button" :aria-pressed="modelValue" @click="$emit('update:modelValue', true)">书页</button>
+  </div>
+</template>
+
+<style scoped>
+.reading-mode {
+  display:inline-flex; align-items:center; padding:3px; gap:2px;
+  background:color-mix(in srgb,var(--bg) 72%,var(--surface)); border:1px solid var(--line);
+  border-radius:12px; white-space:nowrap;
+}
+.reading-mode button {
+  background:transparent; color:var(--muted); border:1px solid transparent; border-radius:9px;
+  min-height:32px; min-width:44px; padding:4px 12px; cursor:pointer; font:500 13px/1.5 var(--font-sans);
+}
+.reading-mode button:hover { color:var(--ink); }
+.reading-mode button[aria-pressed=true] {
+  color:var(--accent-deep); font-weight:650; background:var(--accent-soft); border-color:color-mix(in srgb,var(--accent) 62%,var(--line));
+  box-shadow:0 1px 3px rgb(30 18 8 / 8%);
+}
+@media (max-width:720px) { .reading-mode button { padding-inline:7px; } }
+@media (pointer:coarse) { .reading-mode button { min-height:44px; } }
+</style>
